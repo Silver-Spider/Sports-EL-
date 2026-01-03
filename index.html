@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Kabaddi Player Statistics</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- Tailwind -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- React -->
+    <script
+      crossorigin
+      src="https://unpkg.com/react@18/umd/react.development.js"
+    ></script>
+    <script
+      crossorigin
+      src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"
+    ></script>
+
+    <!-- Babel -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+    <style>
+      /* ---------- Name Gradients ---------- */
+      .name-elite {
+        background: linear-gradient(90deg, #000000, #fbbf24);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+      }
+      .name-star {
+        background: linear-gradient(90deg, #111827, #ff7a18);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+      }
+      .name-strong {
+        background: linear-gradient(90deg, #1f2937, #f59e0b);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+      }
+      .name-emerging {
+        background: linear-gradient(90deg, #374151, #9ca3af);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+      }
+
+      /* ---------- Auction Price Badges ---------- */
+      .price-elite {
+        background: linear-gradient(90deg, #16a34a, #22c55e);
+      }
+      .price-star {
+        background: linear-gradient(90deg, #0ea5e9, #38bdf8);
+      }
+      .price-strong {
+        background: linear-gradient(90deg, #f59e0b, #fbbf24);
+      }
+      .price-emerging {
+        background: linear-gradient(90deg, #6b7280, #9ca3af);
+      }
+      .price-badge {
+        color: #ffffff !important;
+        padding: 6px 12px;
+        border-radius: 999px;
+        font-size: 0.85rem;
+        font-weight: 800;
+        letter-spacing: 0.05em;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        line-height: 1;
+        min-width: 70px;
+      }
+
+      /* ---------- Cards ---------- */
+      .card {
+        transition: all 0.35s ease;
+      }
+      .card:hover {
+        transform: translateY(-6px);
+        box-shadow: 0 25px 50px rgba(255, 122, 24, 0.25);
+      }
+
+      .stat-glow {
+        color: #06b6d4;
+        font-weight: 700;
+      }
+      .subtitle-auction {
+        font-family: "Montserrat", sans-serif;
+        font-weight: 700; /* BOLDER */
+        letter-spacing: 0.14em; /* Slightly more premium spacing */
+        text-transform: uppercase;
+
+        background: linear-gradient(
+          90deg,
+          #0f172a,
+          /* Deep navy */ #10b981,
+          /* Emerald green */ #0f172a
+        );
+
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+      }
+    </style>
+  </head>
+
+  <body class="bg-gradient-to-br from-[#fff7ed] to-[#ffedd5]">
+    <div id="root"></div>
+
+    <script type="text/babel">
+      const { useState, useMemo } = React;
+
+      /* ---------- HELPERS ---------- */
+      function getNameClass(rank, ppm) {
+        if (rank <= 3 || ppm >= 10) return "name-elite";
+        if (rank <= 6 || ppm >= 8) return "name-star";
+        if (rank <= 10) return "name-strong";
+        return "name-emerging";
+      }
+
+      /* ---------- DATA (UNCHANGED) ---------- */
+      const raiders = [
+        {
+          rank: 1,
+          name: "Pardeep Narwal",
+          matches: 175,
+          totalPoints: 1980,
+          ppm: 11.31,
+          super10: 86,
+          superRaids: 75,
+          seasons: { S8: 1.65, S9: 1.65, S10: 1.65, S11: 0.7, S12: 0 },
+        },
+        {
+          rank: 2,
+          name: "Maninder Singh",
+          matches: 152,
+          totalPoints: 1495,
+          ppm: 9.84,
+          super10: 64,
+          superRaids: 54,
+          seasons: { S8: 1.4, S9: 1.8, S10: 1.6, S11: 1.2, S12: 0 },
+        },
+        {
+          rank: 3,
+          name: "Pawan Sehrawat",
+          matches: 135,
+          totalPoints: 1349,
+          ppm: 9.99,
+          super10: 62,
+          superRaids: 34,
+          seasons: { S8: 0.56, S9: 2.26, S10: 2.65, S11: 1.72, S12: 0.59 },
+        },
+        {
+          rank: 4,
+          name: "Deepak Niwas Hooda",
+          matches: 157,
+          totalPoints: 1119,
+          ppm: 7.13,
+          super10: 35,
+          superRaids: 23,
+          seasons: { S8: 0.55, S9: 0.43, S10: 1.5, S11: 0, S12: 0 },
+        },
+        {
+          rank: 5,
+          name: "Rahul Chaudhari",
+          matches: 154,
+          totalPoints: 1106,
+          ppm: 7.18,
+          super10: 42,
+          superRaids: 25,
+          seasons: { S8: 0.4, S9: 0.1, S10: 0.13, S11: 0, S12: 0 },
+        },
+        {
+          rank: 6,
+          name: "Naveen Kumar",
+          matches: 95,
+          totalPoints: 1044,
+          ppm: 10.99,
+          super10: 53,
+          superRaids: 25,
+          seasons: { S8: 1.65, S9: 1.7, S10: 2.15, S11: 1.62, S12: 0.7 },
+        },
+        {
+          rank: 7,
+          name: "Ajay Thakur",
+          matches: 135,
+          totalPoints: 794,
+          ppm: 5.88,
+          super10: 25,
+          superRaids: 15,
+          seasons: { S8: 0.6, S9: 0.1, S10: 0, S11: 0, S12: 0 },
+        },
+        {
+          rank: 8,
+          name: "Siddharth Desai",
+          matches: 78,
+          totalPoints: 730,
+          ppm: 9.36,
+          super10: 27,
+          superRaids: 17,
+          seasons: { S8: 1.0, S9: 2.15, S10: 0.4, S11: 0.25, S12: 0 },
+        },
+        {
+          rank: 9,
+          name: "Sachin Tanwar",
+          matches: 105,
+          totalPoints: 721,
+          ppm: 6.87,
+          super10: 21,
+          superRaids: 14,
+          seasons: { S8: 0.55, S9: 0.7, S10: 0.95, S11: 0.25, S12: 0 },
+        },
+        {
+          rank: 10,
+          name: "Vikash Kandola",
+          matches: 90,
+          totalPoints: 698,
+          ppm: 7.76,
+          super10: 22,
+          superRaids: 12,
+          seasons: { S8: 1.05, S9: 1.1, S10: 0.35, S11: 0, S12: 0 },
+        },
+        {
+          rank: 11,
+          name: "Arjun Deshwal",
+          matches: 68,
+          totalPoints: 696,
+          ppm: 10.24,
+          super10: 37,
+          superRaids: 20,
+          seasons: { S8: 1.9, S9: 2.15, S10: 2.2, S11: 0.4, S12: 0 },
+        },
+        {
+          rank: 12,
+          name: "Manjeet",
+          matches: 114,
+          totalPoints: 659,
+          ppm: 5.78,
+          super10: 18,
+          superRaids: 10,
+          seasons: { S8: 0.3, S9: 0.35, S10: 0.45, S11: 0.2, S12: 0 },
+        },
+        {
+          rank: 13,
+          name: "Vikas Kandola",
+          matches: 87,
+          totalPoints: 463,
+          ppm: 5.32,
+          super10: 16,
+          superRaids: 9,
+          seasons: { S8: null, S9: null, S10: null, S11: null, S12: null },
+        },
+        {
+          rank: 14,
+          name: "Nitin Kumar",
+          matches: 49,
+          totalPoints: 442,
+          ppm: 9.02,
+          super10: 24,
+          superRaids: 12,
+          seasons: { S8: null, S9: null, S10: null, S11: null, S12: null },
+        },
+        {
+          rank: 15,
+          name: "Guman Singh",
+          matches: 97,
+          totalPoints: 656,
+          ppm: 6.76,
+          super10: 28,
+          superRaids: 18,
+          seasons: { S8: null, S9: null, S10: null, S11: null, S12: null },
+        },
+
+        /* 🔽 PASTE REMAINING RAIDERS FROM EXCEL HERE */
+      ];
+
+      const defenders = [
+        {
+          rank: 1,
+          name: "Fazel Atrachali",
+          matches: 200,
+          totalPoints: 524,
+          ppm: 2.62,
+          tackles: 458,
+          tacklePPM: 2.29,
+          seasons: { S8: 1.38, S9: 1.6, S10: 0.5, S11: null, S12: null },
+        },
+        {
+          rank: 2,
+          name: "Surjeet Singh",
+          matches: 162,
+          totalPoints: 429,
+          ppm: 2.65,
+          tackles: 351,
+          tacklePPM: 2.17,
+          seasons: { S8: 1.2, S9: 1.4, S10: 1.1, S11: 0.9, S12: null },
+        },
+        {
+          rank: 3,
+          name: "Manjeet Chhillar",
+          matches: 132,
+          totalPoints: 391,
+          ppm: 2.96,
+          tackles: 305,
+          tacklePPM: 2.31,
+          seasons: { S8: 1.1, S9: 1.25, S10: 0.6, S11: null, S12: null },
+        },
+        {
+          rank: 4,
+          name: "Sandeep Narwal",
+          matches: 151,
+          totalPoints: 356,
+          ppm: 2.36,
+          tackles: 278,
+          tacklePPM: 1.84,
+          seasons: { S8: 0.9, S9: 0.8, S10: 0.6, S11: 0.5, S12: null },
+        },
+        {
+          rank: 5,
+          name: "Nitesh Kumar",
+          matches: 118,
+          totalPoints: 351,
+          ppm: 2.97,
+          tackles: 289,
+          tacklePPM: 2.45,
+          seasons: { S8: 1.3, S9: 1.6, S10: 1.2, S11: 0.4, S12: null },
+        },
+        {
+          rank: 6,
+          name: "Sunil Kumar",
+          matches: 105,
+          totalPoints: 314,
+          ppm: 2.99,
+          tackles: 276,
+          tacklePPM: 2.63,
+          seasons: { S8: 1.1, S9: 1.4, S10: 1.3, S11: 0.2, S12: null },
+        },
+        {
+          rank: 7,
+          name: "Mohammadreza Shadloui",
+          matches: 74,
+          totalPoints: 303,
+          ppm: 4.09,
+          tackles: 265,
+          tacklePPM: 3.58,
+          seasons: { S8: null, S9: null, S10: null, S11: 2.1, S12: 2.3 },
+        },
+        {
+          rank: 8,
+          name: "Ravinder Pahal",
+          matches: 140,
+          totalPoints: 301,
+          ppm: 2.15,
+          tackles: 259,
+          tacklePPM: 1.85,
+          seasons: { S8: 0.8, S9: 0.9, S10: 0.7, S11: 0.6, S12: null },
+        },
+        {
+          rank: 9,
+          name: "Girish Ernak",
+          matches: 96,
+          totalPoints: 278,
+          ppm: 2.9,
+          tackles: 241,
+          tacklePPM: 2.51,
+          seasons: { S8: 1.0, S9: 1.2, S10: 0.8, S11: null, S12: null },
+        },
+        {
+          rank: 10,
+          name: "Amit Hooda",
+          matches: 95,
+          totalPoints: 271,
+          ppm: 2.85,
+          tackles: 233,
+          tacklePPM: 2.45,
+          seasons: { S8: 0.9, S9: 1.1, S10: 0.7, S11: null, S12: null },
+        },
+        {
+          rank: 11,
+          name: "Yogesh Dahiya",
+          matches: 89,
+          totalPoints: 259,
+          ppm: 2.91,
+          tackles: 221,
+          tacklePPM: 2.48,
+          seasons: { S8: 0.8, S9: 1.0, S10: 0.9, S11: null, S12: null },
+        },
+        {
+          rank: 12,
+          name: "Saurabh Nandal",
+          matches: 81,
+          totalPoints: 248,
+          ppm: 3.06,
+          tackles: 214,
+          tacklePPM: 2.64,
+          seasons: { S8: 1.2, S9: 1.3, S10: 0.6, S11: null, S12: null },
+        },
+        {
+          rank: 13,
+          name: "Ankit Jaglan",
+          matches: 77,
+          totalPoints: 236,
+          ppm: 3.06,
+          tackles: 198,
+          tacklePPM: 2.57,
+          seasons: { S8: null, S9: null, S10: null, S11: null, S12: null },
+        },
+        {
+          rank: 14,
+          name: "Sagar Rathee",
+          matches: 73,
+          totalPoints: 221,
+          ppm: 3.03,
+          tackles: 187,
+          tacklePPM: 2.56,
+          seasons: { S8: null, S9: null, S10: null, S11: null, S12: null },
+        },
+        {
+          rank: 15,
+          name: "Mahender Singh",
+          matches: 70,
+          totalPoints: 215,
+          ppm: 3.07,
+          tackles: 182,
+          tacklePPM: 2.6,
+          seasons: { S8: null, S9: null, S10: null, S11: null, S12: null },
+        },
+
+        /* 🔽 PASTE REMAINING DEFENDERS FROM EXCEL HERE */
+      ];
+      function getAuction(rank, ppm) {
+        let basePrice = 0;
+
+        if (rank <= 3) basePrice = 1.5;
+        else if (rank <= 6) basePrice = 1.2;
+        else if (rank <= 10) basePrice = 0.8;
+        else basePrice = 0.4;
+
+        if (ppm >= 10) basePrice += 0.3;
+        else if (ppm >= 8) basePrice += 0.2;
+        else if (ppm >= 6) basePrice += 0.1;
+
+        basePrice = Math.min(basePrice, 2.0);
+        basePrice = Math.max(basePrice, 0.1);
+
+        let cls = "price-emerging";
+        if (basePrice >= 1.5) cls = "price-elite";
+        else if (basePrice >= 1.0) cls = "price-star";
+        else if (basePrice >= 0.7) cls = "price-strong";
+
+        return {
+          label:
+            basePrice >= 1
+              ? "₹" + basePrice.toFixed(2) + " Cr"
+              : "₹" + Math.round(basePrice * 100) + " L",
+          cls: cls,
+        };
+      }
+
+      function App() {
+        const [tab, setTab] = useState("raiders");
+        const [search, setSearch] = useState("");
+
+        const data = tab === "raiders" ? raiders : defenders;
+
+        const filtered = useMemo(
+          () =>
+            data.filter((p) =>
+              p.name.toLowerCase().includes(search.toLowerCase())
+            ),
+          [search, tab]
+        );
+
+        return (
+          <div className="min-h-screen p-6">
+            <div className="max-w-6xl mx-auto">
+              <h1 className="text-5xl font-extrabold text-center text-orange-600 mb-2">
+                Kabaddi Player Statistics
+              </h1>
+              <p className="text-center subtitle-auction mb-8 text-sm md:text-base">
+                Auction-style analytics for Raiders & Defenders
+              </p>
+
+              <input
+                className="w-full p-4 rounded-xl mb-8 border"
+                placeholder="Search players..."
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+              />
+
+              <div className="flex justify-center gap-6 mb-10">
+                <button
+                  onClick={() => setTab("raiders")}
+                  className={`px-8 py-3 rounded-xl font-bold ${
+                    tab === "raiders"
+                      ? "bg-orange-500 text-white scale-105"
+                      : "bg-white"
+                  }`}
+                >
+                  🔥 Raiders
+                </button>
+
+                <button
+                  onClick={() => setTab("defenders")}
+                  className={`px-8 py-3 rounded-xl font-bold ${
+                    tab === "defenders"
+                      ? "bg-orange-500 text-white scale-105"
+                      : "bg-white"
+                  }`}
+                >
+                  🛡 Defenders
+                </button>
+              </div>
+
+              <div className="space-y-8">
+                {filtered.map((player) => {
+                  const auction = getAuction(player.rank, player.ppm);
+                  return (
+                    <div
+                      key={player.rank}
+                      className="bg-white rounded-2xl p-8 card"
+                    >
+                      <div className="flex justify-between mb-6">
+                        <div>
+                          <h2
+                            className={`text-3xl font-extrabold ${getNameClass(
+                              player.rank,
+                              player.ppm
+                            )}`}
+                          >
+                            {player.name}
+                            <span className="ml-3 text-lg md:text-xl font-bold text-emerald-600 tracking-wide">
+                              {auction.label}
+                            </span>
+                          </h2>
+
+                          <span className="inline-block mt-2 px-3 py-1 rounded-full bg-amber-100 text-amber-700 font-bold">
+                            Rank #{player.rank}
+                          </span>
+                        </div>
+
+                        <div className="text-right">
+                          <p className="text-5xl font-extrabold text-orange-600">
+                            {player.totalPoints}
+                          </p>
+                          <p className="text-gray-500">Total Points</p>
+                        </div>
+                      </div>
+
+                      <div className="grid grid-cols-2 sm:grid-cols-4 gap-6">
+                        <Stat label="Matches" value={player.matches} />
+                        <Stat label="Points/Match" value={player.ppm} />
+                        {player.super10 && (
+                          <Stat label="Super 10s" value={player.super10} />
+                        )}
+                        {player.tackles && (
+                          <Stat label="Tackles" value={player.tackles} />
+                        )}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+        );
+      }
+
+      const Stat = ({ label, value }) => (
+        <div className="bg-orange-50 rounded-xl p-4 text-center">
+          <p className="text-gray-500">{label}</p>
+          <p className="text-2xl stat-glow">{value}</p>
+        </div>
+      );
+
+      ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+    </script>
+  </body>
+</html>
